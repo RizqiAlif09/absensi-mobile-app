@@ -1,0 +1,66 @@
+# Local environment files. Share templates only, never populated values.
+.env
+.env.*
+!.env.example
+*.env
+*.env.*
+!*.env.example
+
+# Local machine configuration and signing credentials.
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+**/credentials*.json
+**/service-account*.json
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Local databases, backups, and attendance photo storage.
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+**/attendance-photos/
+
+# Flutter/Dart generated files and build outputs.
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/Generated.xcconfig
+**/flutter_export_environment.sh
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+**/ios/.symlinks/
+
+# Android/Gradle generated files.
+**/.gradle/
+**/.cxx/
+**/captures/
+
+# Installable build artifacts should be published separately from source.
+*.apk
+*.aab
+
+# Local tooling and operating-system files.
+.aider-desk/
+.agents/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+
+# Publish only the root README; keep other Markdown notes out of GitHub.
+*.md
+!/README.md
