@@ -39,7 +39,7 @@ void main() {
 
     expect(find.text('Daftar akun'), findsOneWidget);
     expect(
-      find.textContaining('hanya untuk karyawan yang sudah terdaftar'),
+      find.textContaining('tidak dapat membuat admin'),
       findsOneWidget,
     );
     expect(find.byType(TextFormField), findsNWidgets(4));

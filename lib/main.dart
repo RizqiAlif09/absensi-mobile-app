@@ -600,7 +600,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Pendaftaran hanya untuk karyawan yang sudah terdaftar di perusahaan.',
+                            'Pendaftaran membuat akun karyawan baru (role worker) dan tidak dapat membuat admin.',
                             style: TextStyle(
                               color: primaryText(context),
                               height: 1.4,

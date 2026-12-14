@@ -172,17 +172,40 @@ class AttendanceApi {
           'Server mengirim respons yang tidak dapat dibaca (${response.statusCode}).');
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final rawMessage =
-          payload is Map<String, dynamic> ? payload['message'] : null;
-      final message = rawMessage is List
-          ? rawMessage.map((item) => item.toString()).join(' ')
-          : rawMessage?.toString() ?? 'Permintaan gagal.';
-      throw AttendanceApiException(message, statusCode: response.statusCode);
+      throw AttendanceApiException(
+        _serverMessage(payload, response.statusCode),
+        statusCode: response.statusCode,
+      );
     }
     if (payload is! Map<String, dynamic>) {
       throw const AttendanceApiException('Format respons server tidak valid.');
     }
     return payload;
+  }
+
+  static String _serverMessage(Object? payload, int statusCode) {
+    final rawMessage =
+        payload is Map<String, dynamic> ? payload['message'] : null;
+    final message = rawMessage is List
+        ? rawMessage.map((item) => item.toString()).join(' ')
+        : rawMessage?.toString();
+    final trimmed = message?.trim();
+    const genericMessages = {
+      'Internal server error',
+      'Service Unavailable',
+      'Bad Gateway',
+      'Gateway Time-out',
+    };
+    if (trimmed != null &&
+        trimmed.isNotEmpty &&
+        !(statusCode >= 500 && genericMessages.contains(trimmed))) {
+      return trimmed;
+    }
+    if (statusCode >= 500) {
+      return 'Server absensi sedang bermasalah (kode $statusCode). '
+          'Coba lagi beberapa saat lagi.';
+    }
+    return 'Permintaan gagal (kode $statusCode).';
   }
 
   Future<Map<String, dynamic>> submitCorrection({
@@ -237,10 +260,10 @@ class AttendanceApi {
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message = payload is Map<String, dynamic>
-          ? payload['message']?.toString() ?? 'Permintaan gagal.'
-          : 'Permintaan gagal.';
-      throw AttendanceApiException(message, statusCode: response.statusCode);
+      throw AttendanceApiException(
+        _serverMessage(payload, response.statusCode),
+        statusCode: response.statusCode,
+      );
     }
     if (payload is! Map<String, dynamic>) {
       throw const AttendanceApiException('Format respons server tidak valid.');
