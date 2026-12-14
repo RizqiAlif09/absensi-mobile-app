@@ -85,6 +85,7 @@ class AttendanceApp extends StatefulWidget {
 class _AttendanceAppState extends State<AttendanceApp> {
   bool _isDark = false;
   bool _isRestoringSession = true;
+  bool _isSplashVisible = true;
   Map<String, dynamic>? _user;
   String? _sessionError;
   final _api = AttendanceApi();
@@ -93,6 +94,13 @@ class _AttendanceAppState extends State<AttendanceApp> {
   void initState() {
     super.initState();
     _restoreSession();
+    _hideSplashAfterDelay();
+  }
+
+  Future<void> _hideSplashAfterDelay() async {
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    if (!mounted) return;
+    setState(() => _isSplashVisible = false);
   }
 
   Future<void> _restoreSession() async {
@@ -213,10 +221,8 @@ class _AttendanceAppState extends State<AttendanceApp> {
           ),
         ),
       ),
-      home: _isRestoringSession
-          ? const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            )
+      home: _isRestoringSession || _isSplashVisible
+          ? const SplashScreen()
           : _user != null
               ? HomeShell(
                   api: _api,
@@ -257,6 +263,146 @@ class _AttendanceAppState extends State<AttendanceApp> {
 
 Color cardColorForBrightness(Brightness brightness) {
   return brightness == Brightness.dark ? const Color(0xFF111827) : Colors.white;
+}
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _logoOpacity;
+  late final Animation<double> _logoScale;
+  late final Animation<Offset> _textOffset;
+  late final Animation<double> _textOpacity;
+  late final Animation<double> _progressOpacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    );
+    _logoOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
+    );
+    _logoScale = Tween<double>(begin: 0.82, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.65, curve: Curves.easeOutBack),
+      ),
+    );
+    _textOffset = Tween<Offset>(
+      begin: const Offset(0, 0.35),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.3, 0.85, curve: Curves.easeOut),
+      ),
+    );
+    _textOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.3, 0.85, curve: Curves.easeOut),
+    );
+    _progressOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.55, 1.0, curve: Curves.easeIn),
+    );
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0D264A), Color(0xFF051022)],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FadeTransition(
+                  opacity: _logoOpacity,
+                  child: ScaleTransition(
+                    scale: _logoScale,
+                    child: Image.asset(
+                      'assets/images/logo_icon.png',
+                      width: 190,
+                      height: 190,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+                SlideTransition(
+                  position: _textOffset,
+                  child: FadeTransition(
+                    opacity: _textOpacity,
+                    child: Column(
+                      children: [
+                        const Text(
+                          'AttendaCore',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'ABSENSI KARYAWAN',
+                          style: TextStyle(
+                            color: Color(0xFF9FB3CC),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 34),
+                FadeTransition(
+                  opacity: _progressOpacity,
+                  child: const SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color(0xFF7DD3FC),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class LoginScreen extends StatefulWidget {
@@ -339,10 +485,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Colors.white.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: const Icon(
-                            Icons.fact_check_outlined,
-                            color: Colors.white,
-                            size: 26,
+                          child: Padding(
+                            padding: const EdgeInsets.all(7),
+                            child: Image.asset(
+                              'assets/images/logo_icon.png',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 14),
